@@ -63,45 +63,97 @@
 
         .product-card {
             background: #fff;
-            border-radius: 12px;
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            width: 300px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            width: 290px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
             position: relative;
             text-align: left;
+            border: 1px solid #f1f1f1;
+            display: flex;
+            flex-direction: column;
         }
 
         .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            transform: translateY(-6px);
+            box-shadow: 0 14px 30px rgba(25, 133, 63, 0.16);
+            border-color: #c8ecd5;
+        }
+
+        .product-card-img-wrap {
+            position: relative;
+            overflow: hidden;
+            background: #f9f9f9;
         }
 
         .product-card img {
             width: 100%;
-            height: 300px;
+            height: 280px;
             object-fit: cover;
             display: block;
             object-position: top;
+            transition: transform 0.6s ease;
+        }
 
+        .product-card:hover img {
+            transform: scale(1.06);
+        }
+
+        .product-badge-stock {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(231, 76, 60, 0.95);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-badge-sale {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #19853f;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        [dir="rtl"] .product-badge-stock,
+        [dir="rtl"] .product-badge-sale {
+            left: auto;
+            right: 12px;
         }
 
         .product-info {
-            padding: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
         }
 
         .product-title {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .product-title h3 {
             font-size: 16px;
             margin: 0;
             color: #222;
-            font-weight: 600;
+            font-weight: 700;
+            line-height: 1.3;
         }
 
         .fav-btn {
@@ -156,46 +208,62 @@
 
         .card-actions {
             display: flex;
-            gap: 6px;
-            margin-top: 6px;
+            gap: 8px;
+            margin-top: 12px;
+            align-items: center;
         }
 
-        .card-actions a {
+        .card-actions a,
+        .card-actions button {
             text-decoration: none;
-            padding: 4px 8px;
-            border-radius: 5px;
-            font-weight: 500;
-            font-size: 12px;
-            display: inline-block;
-            transition: background 0.2s ease;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
         }
 
         .add-to-cart {
-            width: 150px;
-            height: 40px;
-            background: #27ae60;
+            flex: 1;
+            min-height: 46px;
+            background: linear-gradient(135deg, #19853f, #1faa50);
             color: #fff;
-            text-align: center;
-            align-content: center;
-            font-size: 14px
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(25, 133, 63, 0.25);
         }
 
         .add-to-cart:hover {
-            background: #219150;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(25, 133, 63, 0.35);
+            filter: brightness(1.05);
+        }
+
+        .add-to-cart:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
         }
 
         .view-details {
-            background: #f0f0f0;
+            background: #f5f5f5;
             color: #333;
-            width: 100px;
-            height: 40px;
-            text-align: center;
-            align-content: center;
-            font-size: 14px
+            min-height: 46px;
+            padding: 12px 16px;
+            font-size: 14px;
+            border: 1px solid #e8e8e8;
         }
 
         .view-details:hover {
-            background: #e0e0e0;
+            background: #ebebeb;
+            color: #19853f;
+            border-color: #19853f;
         }
 
         @media (max-width: 768px) {
@@ -738,19 +806,34 @@
 
     <script>
         // ── Cart Functions ──
-        function addToCart(id, name, image, price) {
+        // color = {name, value} | null,  size = string | null,  qty defaults to 1
+        function addToCart(id, name, image, price, stock, color, size, qty) {
+            stock = (typeof stock === 'number' && stock >= 0) ? stock : Infinity;
+            qty = (typeof qty === 'number' && qty > 0) ? qty : 1;
             let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-            const existing = cart.find(c => c.id === id);
+            // Match by id + color value + size (variant key)
+            const colorKey = color && color.value ? color.value : null;
+            const sizeKey  = size || null;
+            const existing = cart.find(c => c.id === id
+                && (c.color?.value || null) === colorKey
+                && (c.size || null) === sizeKey);
+
+            const maxMsg = '{{ __('website.max_available', ['count' => '__N__']) }}'.replace('__N__', stock);
             if (existing) {
-                existing.qty += 1;
+                const newQty = existing.qty + qty;
+                if (newQty > stock) {
+                    showToast(maxMsg, 'heart');
+                    existing.qty = stock;
+                } else {
+                    existing.qty = newQty;
+                }
             } else {
-                cart.push({
-                    id,
-                    name,
-                    image,
-                    price,
-                    qty: 1
-                });
+                if (qty > stock) {
+                    showToast(maxMsg, 'heart');
+                    qty = stock;
+                }
+                if (qty < 1) return;
+                cart.push({ id, name, image, price, qty, stock, color: color || null, size: size || null });
             }
             localStorage.setItem('cart', JSON.stringify(cart));
             showToast('{{ __('Added to cart!') }}', 'cart');

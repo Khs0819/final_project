@@ -39,6 +39,8 @@
                             placeholder="Enter New Product Sale Price" value="{{ $product->sale_price }}" />
                     </div>
                 </div>
+
+                @include('dashboard.products._inventory')
                 <div class="row">
                     <div class="col-md-6">
                         <x-textarea name="description_en" label='English Description'

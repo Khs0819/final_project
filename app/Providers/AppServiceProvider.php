@@ -24,8 +24,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
-        $settings = Setting::pluck('value', 'key')->toArray();
-        View::share('settings', $settings);
+        // $settings = Setting::pluck('value', 'key')->toArray();
+        // View::share('settings', $settings);
         Paginator::useBootstrapFour();
     }
 }

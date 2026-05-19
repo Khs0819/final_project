@@ -26,6 +26,8 @@
                         <th>Image</th>
                         <th>Name</th>
                         <th>Price</th>
+                        <th>Stock</th>
+                        <th>Variants</th>
                         <th>Type</th>
                         <th>Created At</th>
                         <th>Actions</th>
@@ -39,6 +41,36 @@
                             </td>
                             <td>{{ $product->trans_name }}</td>
                             <td>{{ $product->price }}</td>
+                            <td>
+                                @php $stock = (int) ($product->stock ?? 0); @endphp
+                                @if ($stock <= 0)
+                                    <span class="badge badge-danger">Out</span>
+                                @elseif ($stock < 5)
+                                    <span class="badge badge-warning">{{ $stock }} (Low)</span>
+                                @else
+                                    <span class="badge badge-success">{{ $stock }}</span>
+                                @endif
+                            </td>
+                            <td style="font-size:12px;">
+                                @php
+                                    $colors = is_array($product->colors) ? $product->colors : [];
+                                    $sizes  = is_array($product->sizes)  ? $product->sizes  : [];
+                                @endphp
+                                @if (count($colors))
+                                    <div style="display:inline-flex;gap:3px;vertical-align:middle;">
+                                        @foreach (array_slice($colors, 0, 5) as $c)
+                                            <span title="{{ $c['name'] ?? ($c['value'] ?? '') }}"
+                                                style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #ccc;background:{{ $c['value'] ?? '#ccc' }};"></span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @if (count($sizes))
+                                    <div style="margin-top:3px;color:#555;">{{ implode(', ', array_slice($sizes, 0, 6)) }}</div>
+                                @endif
+                                @if (!count($colors) && !count($sizes))
+                                    <span style="color:#bbb;">&mdash;</span>
+                                @endif
+                            </td>
                             <td>{{ $product->type->trans_name }}</td>
                             <td>{{ $product->created_at->toDateString() }}</td>
                             <td>
@@ -56,7 +88,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center">No Data Found</td>
+                            <td colspan="9" class="text-center">No Data Found</td>
                         </tr>
                     @endforelse
 

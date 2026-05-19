@@ -48,12 +48,47 @@ class ProductController extends Controller
                 'en' => $request->description_en,
             ],
             'type_id' => $request->type_id,
-
+            'stock' => max(0, (int) $request->stock),
+            'colors' => $this->parseColors($request->input('colors')),
+            'sizes'  => $this->parseSizes($request->input('sizes')),
         ]);
         return redirect()
             ->route('dashboard.products.index')
             ->with('msg', 'Product Added successfully')
             ->with('alert-type', 'success');
+    }
+
+    private function parseColors($colors): array
+    {
+        if (is_string($colors)) {
+            $colors = json_decode($colors, true) ?: [];
+        }
+        if (!is_array($colors)) {
+            return [];
+        }
+        $out = [];
+        foreach ($colors as $c) {
+            if (is_array($c) && !empty($c['value'])) {
+                $out[] = [
+                    'name' => trim($c['name'] ?? $c['value']),
+                    'value' => trim($c['value']),
+                ];
+            } elseif (is_string($c) && $c !== '') {
+                $out[] = ['name' => $c, 'value' => $c];
+            }
+        }
+        return $out;
+    }
+
+    private function parseSizes($sizes): array
+    {
+        if (is_string($sizes)) {
+            $sizes = json_decode($sizes, true) ?: [];
+        }
+        if (!is_array($sizes)) {
+            return [];
+        }
+        return array_values(array_filter(array_map(fn($s) => trim((string) $s), $sizes), fn($s) => $s !== ''));
     }
 
 
@@ -98,6 +133,9 @@ class ProductController extends Controller
             ],
             'type_id' => $request->type_id,
             'image' => $path ?? $product->image,
+            'stock' => max(0, (int) $request->stock),
+            'colors' => $this->parseColors($request->input('colors')),
+            'sizes'  => $this->parseSizes($request->input('sizes')),
         ]);
 
         return redirect()

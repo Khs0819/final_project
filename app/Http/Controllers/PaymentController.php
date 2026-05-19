@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payment;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,7 +27,36 @@ class PaymentController extends Controller
         $cartItems = json_decode($request->cart_items, true);
 
         if (empty($cartItems)) {
-            return back()->withErrors(['cart_items' => '��� ������ �����.'])->withInput();
+            return back()->withErrors(['cart_items' => __('website.invalid_quantity')])->withInput();
+        }
+
+        // ── Validate stock ──
+        $productIds = collect($cartItems)->pluck('id')->filter()->unique()->values();
+        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+
+        $errors = [];
+        foreach ($cartItems as $item) {
+            $id  = $item['id'] ?? null;
+            $qty = (int) ($item['qty'] ?? 0);
+            if (!$id || $qty < 1) {
+                $errors[] = __('website.invalid_quantity');
+                continue;
+            }
+            $product = $products->get($id);
+            if (!$product) {
+                $errors[] = __('Product not found.');
+                continue;
+            }
+            if ($qty > (int) $product->stock) {
+                $errors[] = __('website.stock_exceeded', [
+                    'name'  => $product->trans_name,
+                    'count' => (int) $product->stock,
+                ]);
+            }
+        }
+
+        if (!empty($errors)) {
+            return back()->withErrors($errors)->withInput();
         }
 
         $total = collect($cartItems)->sum(fn($item) => ($item['price'] ?? 0) * ($item['qty'] ?? 1));

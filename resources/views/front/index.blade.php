@@ -85,19 +85,97 @@
     }
 </style>
 @section('content')
-    {{-- @dump(app()->getLocale()) --}}
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <h1> {{ __('website.hero') }}</h1>
-            <p>{{ __('website.hero_text') }}</p>
-            <button class="shop-now">{{ __('website.hero_btn') }}</button>
-            <p class="style-discover">{{ __('website.hero_discription') }}</p>
+    {{-- Hero Slider --}}
+    @php
+        $heroSlides = [
+            [
+                'image' => asset('assets/img/home.png'),
+                'title' => __('website.hero'),
+                'text' => __('website.hero_text'),
+                'desc' => __('website.hero_discription'),
+            ],
+            [
+                'image' => asset('assets/img/aboutUs.png'),
+                'title' => __('website.types_title'),
+                'text' => __('website.types_desc'),
+                'desc' => __('website.high_quality_desc'),
+            ],
+            [
+                'image' => asset('assets/img/Rectangle 10.png'),
+                'title' => __('website.products_title'),
+                'text' => __('website.products_desc'),
+                'desc' => __('website.competitive_desc'),
+            ],
+        ];
+    @endphp
+
+    <section class="hero-slider" id="heroSlider">
+        <div class="hero-slides">
+            @foreach ($heroSlides as $i => $slide)
+                <div class="hero-slide {{ $i === 0 ? 'active' : '' }}" data-index="{{ $i }}">
+                    <div class="hero-slide-inner">
+                        <div class="hero-content">
+                            <h1>{{ $slide['title'] }}</h1>
+                            <p>{{ $slide['text'] }}</p>
+                            <a href="{{ route('front.products') }}" class="shop-now-btn">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                {{ __('website.hero_btn') }}
+                            </a>
+                            <p class="style-discover">{{ $slide['desc'] }}</p>
+                        </div>
+                        <div class="hero-image">
+                            <img src="{{ $slide['image'] }}" alt="Slide {{ $i + 1 }}" />
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
-        <div class="hero-image">
-            <img src="{{ asset('assets/img/home.png') }}" alt="Shopping Illustration" />
+
+        <button class="hero-nav hero-prev" type="button" aria-label="Previous slide">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="hero-nav hero-next" type="button" aria-label="Next slide">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <div class="hero-dots">
+            @foreach ($heroSlides as $i => $slide)
+                <button class="hero-dot {{ $i === 0 ? 'active' : '' }}" data-index="{{ $i }}" type="button"></button>
+            @endforeach
         </div>
     </section>
+
+    <script>
+        (function () {
+            const slider = document.getElementById('heroSlider');
+            if (!slider) return;
+            const slides = slider.querySelectorAll('.hero-slide');
+            const dots = slider.querySelectorAll('.hero-dot');
+            let current = 0;
+            let timer;
+
+            function go(index) {
+                current = (index + slides.length) % slides.length;
+                slides.forEach((s, i) => s.classList.toggle('active', i === current));
+                dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            }
+            function next() { go(current + 1); }
+            function prev() { go(current - 1); }
+            function restart() {
+                clearInterval(timer);
+                timer = setInterval(next, 5000);
+            }
+
+            slider.querySelector('.hero-next').addEventListener('click', () => { next(); restart(); });
+            slider.querySelector('.hero-prev').addEventListener('click', () => { prev(); restart(); });
+            dots.forEach(dot => dot.addEventListener('click', () => {
+                go(parseInt(dot.dataset.index, 10));
+                restart();
+            }));
+
+            restart();
+        })();
+    </script>
 
     <section class="types">
         <span class="section-title">{{ __('website.types_subtitle') }}</span>

@@ -66,6 +66,21 @@ return [
     'search_result' => 'Search Result For ',
     'no_results' => 'No results found for',
 
+    'out_of_stock' => 'Out of stock',
+    'in_stock' => ':count in stock',
+    'only_left' => 'Only :count left!',
+    'sale' => 'Sale',
+    'color' => 'Color',
+    'size' => 'Size',
+    'quantity' => 'Quantity',
+    'choose_one' => 'Choose one',
+    'choose_options' => 'Choose options',
+    'max_available' => 'Max available: :count',
+    'please_choose_color' => 'Please choose a color first.',
+    'please_choose_size' => 'Please choose a size first.',
+    'invalid_quantity' => 'Quantity is not available in stock.',
+    'stock_exceeded' => 'You requested more than the available stock for ":name". Available: :count.',
+
 
 
 

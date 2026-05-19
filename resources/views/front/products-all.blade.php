@@ -59,10 +59,15 @@
         }
 
         .products-grid-full {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 28px;
             justify-content: center;
+            align-items: stretch;
+        }
+
+        .products-grid-full .product-card {
+            width: 100%;
         }
 
         .pagination {

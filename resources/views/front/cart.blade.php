@@ -209,10 +209,27 @@
             cartData.forEach((item, index) => {
                 const itemTotal = item.price * item.qty;
                 total += itemTotal;
+                const stockHint = (typeof item.stock === 'number')
+                    ? `<div style="font-size:11px;color:#888;margin-top:2px;">{{ __('website.max_available', ['count' => '__N__']) }}</div>`.replace('__N__', item.stock)
+                    : '';
+                let variantTxt = '';
+                if (item.color || item.size) {
+                    const parts = [];
+                    if (item.color && item.color.name) {
+                        parts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #ccc;background:${item.color.value || '#ccc'};"></span>${item.color.name}</span>`);
+                    }
+                    if (item.size) {
+                        parts.push(`<span><i class="fa-solid fa-ruler" style="font-size:10px;"></i> ${item.size}</span>`);
+                    }
+                    variantTxt = `<div style="font-size:12px;color:#666;margin-top:4px;display:flex;gap:10px;">${parts.join('')}</div>`;
+                }
                 rows += `
                 <tr>
                     <td><img src="${item.image}" class="cart-item-img" onerror="this.src='{{ asset('assets/img/Rectangle 2.png') }}'"></td>
-                    <td class="cart-item-name">${item.name}</td>
+                    <td>
+                        <div class="cart-item-name">${item.name}</div>
+                        ${variantTxt}
+                    </td>
                     <td>$${item.price.toFixed(2)}</td>
                     <td>
                         <div class="qty-control">
@@ -220,6 +237,7 @@
                             <span>${item.qty}</span>
                             <button onclick="changeQty(${index}, 1)">+</button>
                         </div>
+                        ${stockHint}
                     </td>
                     <td>$${itemTotal.toFixed(2)}</td>
                     <td><button class="remove-btn" onclick="removeItem(${index})"><i class="fa-solid fa-trash"></i></button></td>
@@ -253,7 +271,14 @@
 
         function changeQty(index, delta) {
             const cartData = JSON.parse(localStorage.getItem('cart') || '[]');
-            cartData[index].qty = Math.max(1, cartData[index].qty + delta);
+            const item = cartData[index];
+            let nextQty = item.qty + delta;
+            if (nextQty < 1) nextQty = 1;
+            if (typeof item.stock === 'number' && nextQty > item.stock) {
+                alert('{{ __('website.max_available', ['count' => '__N__']) }}'.replace('__N__', item.stock));
+                nextQty = item.stock;
+            }
+            item.qty = nextQty;
             localStorage.setItem('cart', JSON.stringify(cartData));
             renderCart();
         }

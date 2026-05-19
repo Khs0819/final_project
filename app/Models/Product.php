@@ -13,6 +13,9 @@ class Product extends Model
         return [
             'name' => 'array',
             'description' => 'array',
+            'colors' => 'array',
+            'sizes' => 'array',
+            'stock' => 'integer',
         ];
     }
     function type()

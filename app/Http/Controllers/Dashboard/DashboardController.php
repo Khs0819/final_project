@@ -84,11 +84,43 @@ class DashboardController extends Controller
     function payments_approve($id)
     {
         $payment = Payment::findOrFail($id);
+
+        if ($payment->status === 'completed') {
+            return redirect()
+                ->route('dashboard.payments_details', $id)
+                ->with('msg', 'الطلب مؤكد بالفعل.')
+                ->with('type', 'info');
+        }
+
+        $items = $payment->cart_items ?? [];
+        if (is_string($items)) {
+            $items = json_decode($items, true) ?: [];
+        }
+
+        // Verify stock before approving
+        foreach ($items as $item) {
+            $product = Product::find($item['id'] ?? null);
+            if (!$product) continue;
+            if (((int) $item['qty']) > (int) $product->stock) {
+                return redirect()
+                    ->route('dashboard.payments_details', $id)
+                    ->with('msg', 'لا يمكن التأكيد: الكمية المطلوبة من "' . $product->trans_name . '" أكبر من المخزون المتاح (' . $product->stock . ').')
+                    ->with('type', 'danger');
+            }
+        }
+
+        // Decrement stock
+        foreach ($items as $item) {
+            $product = Product::find($item['id'] ?? null);
+            if (!$product) continue;
+            $product->decrement('stock', (int) $item['qty']);
+        }
+
         $payment->update(['status' => 'completed']);
 
         return redirect()
             ->route('dashboard.payments_details', $id)
-            ->with('msg', 'تم تأكيد الدفعة بنجاح.')
+            ->with('msg', 'تم تأكيد الدفعة وخصم الكميات من المخزون.')
             ->with('type', 'success');
     }
 

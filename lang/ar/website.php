@@ -64,6 +64,21 @@ return [
     'search_result' => ' نتائج البحث عن',
     'no_results' => 'لا توجد نتائج لـ',
 
+    'out_of_stock' => 'نفذت الكمية',
+    'in_stock' => 'متوفر :count قطعة',
+    'only_left' => 'تبقى :count فقط!',
+    'sale' => 'تخفيض',
+    'color' => 'اللون',
+    'size' => 'المقاس',
+    'quantity' => 'الكمية',
+    'choose_one' => 'اختر واحدًا',
+    'choose_options' => 'اختر الخيارات',
+    'max_available' => 'الحد الأقصى المتوفر: :count',
+    'please_choose_color' => 'الرجاء اختيار اللون أولاً.',
+    'please_choose_size' => 'الرجاء اختيار المقاس أولاً.',
+    'invalid_quantity' => 'الكمية المطلوبة غير متوفرة في المخزون.',
+    'stock_exceeded' => 'الكمية المطلوبة من ":name" أكبر من المتوفر. المتاح: :count.',
+
 
 
 
